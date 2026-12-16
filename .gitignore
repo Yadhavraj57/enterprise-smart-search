@@ -1,0 +1,26 @@
+﻿# Environment & Secrets
+.env
+*.env
+ 
+# Python Virtual Environment & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+ 
+# Local Vector Database & Runtime Exports
+chroma_smart_search/
+Smart_Search_Research_Brief*.docx
+ 
+# Node / Vite Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+ 
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/

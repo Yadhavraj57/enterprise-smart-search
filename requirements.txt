@@ -1,0 +1,12 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.12
+supabase>=2.9.0
+chromadb>=0.5.18
+docling>=2.15.0
+python-docx>=1.1.2
+pypdf>=5.1.0
+google-genai>=1.0.0
+groq>=0.13.0
