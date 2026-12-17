@@ -20,6 +20,11 @@ from app.rbac import (
     issue_session_token,
     get_current_user,
     check_contract_access,
+    require_super_admin,
+    list_all_users_with_roles,
+    promote_user_to_admin,
+    add_new_admin_user,
+    demote_admin_to_common,
 )
 from app.storage_audit import (
     list_all_smart_contracts,
@@ -86,6 +91,17 @@ class ExportBriefRequest(BaseModel):
     citations: list[dict[str, Any]]
     applied_filters: dict[str, Any] = {}
     accessible_count: int = 0
+
+
+class AdminEmailRequest(BaseModel):
+    email: str
+
+
+class CreateAdminRequest(BaseModel):
+    email: str
+    password: str
+    full_name: Optional[str] = ""
+    department: Optional[str] = ""
 
 
 def _get_permitted_contracts(user: dict[str, Any]) -> list[dict[str, Any]]:
@@ -349,3 +365,42 @@ def export_search_brief(req: ExportBriefRequest, user: dict = Depends(get_curren
         },
     )
 
+
+@app.get("/api/super-admin/users")
+def super_admin_list_users(user: dict = Depends(require_super_admin)):
+    return {"users": list_all_users_with_roles()}
+
+
+@app.post("/api/super-admin/admins/promote")
+def super_admin_promote_user(req: AdminEmailRequest, user: dict = Depends(require_super_admin)):
+    promoted = promote_user_to_admin(req.email)
+    return {
+        "status": "promoted",
+        "user": promoted,
+        "users": list_all_users_with_roles(),
+    }
+
+
+@app.post("/api/super-admin/admins/create")
+def super_admin_create_admin(req: CreateAdminRequest, user: dict = Depends(require_super_admin)):
+    created = add_new_admin_user(
+        email=req.email,
+        password=req.password,
+        full_name=req.full_name,
+        department=req.department,
+    )
+    return {
+        "status": "created",
+        "user": created,
+        "users": list_all_users_with_roles(),
+    }
+
+
+@app.post("/api/super-admin/admins/demote")
+def super_admin_demote_admin(req: AdminEmailRequest, user: dict = Depends(require_super_admin)):
+    demoted = demote_admin_to_common(req.email, actor_email=user["email"])
+    return {
+        "status": "demoted",
+        "user": demoted,
+        "users": list_all_users_with_roles(),
+    }
